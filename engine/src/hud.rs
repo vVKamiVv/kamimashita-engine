@@ -272,8 +272,8 @@ impl Shown {
     }
 
     /// The scene just set is cut by an interrupt on its frame `at`: 割込 shows 6 frames earlier, the CPU's choice
-    /// (FUN_0003f5e8 sets choice 3 at S + 47; FUN_00038634 -> FUN_00069f00 -> FUN_00071fdc plays anim 49 over
-    /// frames 0–35 and tone 0x1A), and the cut-in scene starts at S + 53 (read from the code).
+    /// (FUN_0003f5e8 sets choice 3 on frame 46; FUN_00038634 -> FUN_00069f00 -> FUN_00071fdc plays anim 49 over frames
+    /// 0–35 and tone 0x1A), and the cut-in's scene starts where frame 52 would be (test 99).
     pub fn cut_at(&mut self, at: Option<u32>) {
         self.cut = at;
     }
@@ -1256,12 +1256,11 @@ pub fn items(v: &View, anchor: impl Fn(u32, usize, f32, Option<u32>) -> [f32; 2]
 
 /// The prompt widget's anims (ID13659) `t` frames into its scene.
 ///
-/// A timed press (mode 2, FUN_000729bc): the button (anims 4–10 for △ ○ ✕ □ L R L+R) and its backing (11 face,
-/// 12 L or R, 13 L+R) from 39 frames before the press is due (FUN_00072ea4), the rings (14 and 15, the wide
-/// window's 21) from 22 before (FUN_00072690). A landed press plays the hit (19, the wide window's 20,
-/// FUN_00072088) and flashes 16 / 17 / 18 for 3 frames (FUN_0007276c); a decided press hides the button.
-/// The rings, and a wide window's button, hide when the press is decided or the window closes (FUN_000721f0,
-/// test 55).
+/// A timed press (mode 2, FUN_000729bc): the button (anims 4–10 for △ ○ ✕ □ L R L+R) and its backing (11 face, 12 L or
+/// R, 13 L+R) from 39 frames before the press is due (FUN_00072ea4), the rings (14 and 15, the wide window's 21) from
+/// 22 before (FUN_00072690). A landed press plays the hit (19, the wide window's 20, FUN_00072088) and flashes 16 / 17
+/// / 18 for 2 frames (FUN_0007276c, a count of 3); a decided press hides the button. The rings, and a wide window's
+/// button, hide when the press is decided or the window closes (FUN_000721f0, test 55).
 ///
 /// A combo's sequence (mode 1, FUN_00071dc8, FUN_00072c60), its n + 2 buttons moved left by 90 / 60 / 30 / 0 for
 /// n = 0–3: slots (anims 22 to 23 + n, frames 0–38) and icons (30 − n to 31, by button: △ 50–73, ○ 0–23, ✕ 75–98,
@@ -1364,16 +1363,15 @@ fn prompt_items(p: &Prompt, t: f32) -> Vec<Item> {
                 push(if p.miss.is_some() { 48 } else { 47 }, after + 1.0, 0.0);
             }
         }
-        // FUN_00072370 / FUN_0007319c: the start (0x33 at once, 0x36 and 0x37 from 29, 0x38 from 59, 0x39 from
-        // 119, tests 69 and 99), then the 12 prompts (anims 0x3E–0x49) and the timer (0x3A, frame = the race's
-        // frame); the first prompt loops its button's 4 lit frames until it is made, the others their unlit ones,
-        // and a made one plays frames 40–48 (FUN_00072418). They show a frame before the first press counts (test
-        // 99). The result (FUN_000724b8, given 1 for the winner by FUN_00039854) hides 0x38–0x3A and shows 0x34 for a
-        // win, 0x35 with the prompts playing frames 50–79 (壊) for a loss, for `RACE_RESULT` frames; then the widget
-        // is done.
-        // The widget starts at its scene's end (`Input::race_intro`). What the battle sets (a made prompt, the result)
-        // has stepped once by its first drawn frame, so it starts at its frame 1; what the widget sets itself starts
-        // at frame 0 (test 99).
+        // FUN_00072370 / FUN_0007319c: the start (0x33 at once, 0x36 and 0x37 from 29, 0x38 from 59, 0x39 from 119,
+        // tests 69 and 99), then the 12 prompts (anims 0x3E–0x49) and the timer (0x3A, frame = the race's frame); the
+        // first prompt loops its button's 4 lit frames until it is made, the others their unlit ones, and a made one
+        // plays frames 40–48 (FUN_00072418). They show a frame before the first press counts (test 99). The result
+        // (FUN_000724b8, given 1 for the winner by FUN_00039854) hides 0x38–0x3A and shows 0x34 for a win, 0x35 with
+        // the prompts playing frames 50–79 (壊) for a loss, for `RACE_RESULT` frames; then the widget is done. The
+        // widget starts `battle::SETTLE` updates after its scene is finished (`Input::starting_at`). What the battle
+        // sets (a made prompt, the result) has stepped once by its first drawn frame, so it starts at its frame 1; what
+        // the widget sets itself starts at frame 0 (test 99).
         Input::Race { prompts, start, .. } => {
             let intro = p.input.race_intro().unwrap() as f32;
             let decided = p.race_decided();

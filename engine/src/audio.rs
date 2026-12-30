@@ -116,7 +116,7 @@ pub fn vag(d: &[u8], rate: u32) -> Pcm {
 /// `PPVA` (16-byte {offset, rate, size, -1} records from +0x20) and word 8 the volume: the game plays the tone at
 /// word 8 / 8192 a side (tests 48–52: all 13 banks, word 8 = 1000 to 4000). Word 9, 64 in every tone, is
 /// a centred pan.
-/// shortcut: the other words (ADSR, key range) are not used
+/// The other words are the same in every tone and change nothing that is heard (docs/audio-format.md).
 pub fn tone(phd: &[u8], t: usize) -> Option<(usize, usize, u32, f64)> {
     // +0x54 / PPVA+0x14: the last tone / sample index
     if usize::try_from(le32(phd, 0x54)? as i32).ok()? < t {

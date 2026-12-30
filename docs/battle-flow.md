@@ -967,7 +967,7 @@ lands, 0xD the race (set by `FUN_00036064`), 0xE its result (test 65). 0x10–0x
 The battle sequence (`FUN_0004244c`) runs phases: 0 set-up (`FUN_00045114`), 1 intro (`FUN_00042ce0`), 2 movie
 (`FUN_00045b28`), 3 round set-up (`FUN_00043398`), 4 play (`FUN_00048550`), 5 round end (`FUN_00044614`), 6 match end
 (`FUN_000413ac`) and 7 the result pages (`FUN_000461b0`). Phase 3's step 0xF clears the replay record
-([Replays](#replays)), starts the battle BGM (`FUN_00032ce8` with kind 9, by the opponent's character;
+([Replays](#replays)), starts the battle BGM (`FUN_00032ce8` with kind 9; how the track is picked is in
 [audio-format.md](audio-format.md#how-the-game-plays-sound)) with a 30-frame fade out of stream 0 (fade in 0), and goes
 to phase 4.
 

@@ -130,12 +130,13 @@ For 0x22 the game's text speaks of winning a battle. The code adds 0x22 and 0x28
 - **Scene table in RAM:** Hanekawa's table (role 1) holds `{51, −1}, {52, −1}, {53, −1}, …`, matching the
   `{scene, reaction}` rows built by `FUN_00066270` for CLS (all −1: TUB's reaction table has no entries).
 - Voices, from the files: 3,981 of the 4,255 lines have one, and 3,970 of those are in the speaker's own
-  `rom/sound/voice/<chr>/` folder. The others are KYM lines 43–52 and TUB line 43 (`<CHR>_R_SPRO_001.adx` of
-  HTG, MYO, KAN, NAD and BLK). SNB's 55 lines have no voice. Which file plays was not yet checked live
-  ([audio-format.md](audio-format.md#how-the-game-plays-sound)).
+  `rom/sound/voice/<chr>/` folder. The others are KYM lines 43–52 and TUB line 43 (`<CHR>_R_SPRO_001.adx` of HTG, MYO,
+  KAN, NAD and BLK). SNB's 55 lines have no voice. Which file KYM's lines 43–52 and TUB's line 43 play was not yet
+  checked live ([audio-format.md](audio-format.md#how-the-game-plays-sound)).
+
+How a battle picks the lines (decks, hands, the reply line) is in [battle-flow.md](battle-flow.md).
 
 ## Not yet known
 
-- How a battle picks the lines (decks, hands, the reply line): see [battle-flow.md](battle-flow.md).
 - The theater video export's file sizes and running time are not yet checked live: create a theater in the game,
   choose 動画変換, and compare the shown numbers with the sum of +0x7C (`FUN_00059bf4`, `FUN_0001a848`).

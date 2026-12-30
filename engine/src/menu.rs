@@ -345,7 +345,8 @@ pub fn table(eboot: &[u8], addr: usize, n: usize) -> Vec<(usize, Play)> {
     rows(eboot, addr, n, 16)
 }
 
-/// `table` with rows of `stride` bytes: the dialog box's are 20 (`FUN_00093958`, a fifth word not yet known).
+/// `table` with rows of `stride` bytes: the dialog box's are 20 (`FUN_00093958`; the fifth word would hide a mode 4 or
+/// 5 animation at its end, and is 0 in every row).
 fn rows(eboot: &[u8], addr: usize, n: usize, stride: usize) -> Vec<(usize, Play)> {
     let at = |o: usize| eboot[o..o + 4].try_into().unwrap();
     (0..n)
@@ -474,9 +475,10 @@ impl MainMenu {
         m
     }
 
-    /// `FUN_0009fa94`: the table's animations as its rows play them, the others hidden. Anim 11 (シングルモード's
-    /// column with エクストラ) and the "new" marks (59–77) are left hidden: the flags that show them come from the
-    /// save (`FUN_0009bdb4`, `FUN_0009bfd4`), and the engine has none.
+    /// `FUN_0009fa94`: the table's animations as its rows play them, the others hidden. Anim 11 (シングルモード's column with
+    /// エクストラ) and the "new" marks (59–77) are left hidden: the flags that show them come from the save (`FUN_0009bdb4`,
+    /// `FUN_0009bfd4`). shortcut: the engine has only the stories' (`Progress::new`) and does not draw their marks
+    /// here.
     fn apply(&mut self, table: usize) {
         let rows = &self.tables[table];
         for (i, a) in self.anims.iter_mut().enumerate() {
@@ -895,7 +897,7 @@ impl StoryMenu {
 
     /// はい to the dialog: the page leaves for the story.
     pub fn play(&mut self) {
-        // shortcut: when the game clears a story's new mark is not yet known; here, once it is played
+        // the game clears a story's new mark on this はい too (`FUN_00019474`)
         self.progress.new[self.cursor] = false;
         self.leave(StoryResult::Story(self.cursor));
     }
@@ -983,9 +985,10 @@ pub struct Dialog {
     /// ID14057's animations
     pub anims: Vec<Anim>,
     pub state: DialogState,
-    /// the row: for yes/no 0 はい, 1 いいえ, and it starts on いいえ (the open call's cursor word is 1 for every
-    /// yes/no caller read: `FUN_000954c0`'s argument in the main menu's quit and the battle end's `FUN_00047ac4`,
-    /// the template's third word in the story's `FUN_00019124`); the list starts on row 0 (`FUN_00046dd0`)
+    /// the row: for yes/no 0 はい, 1 いいえ, and it starts on いいえ (the open call's cursor word is 1: `FUN_000954c0`'s
+    /// argument in the main menu's quit and the battle end's `FUN_00047ac4`, the template's third word in the story's
+    /// `FUN_00019124`; only the question after 続きから始める, not in the engine, starts on はい); the list starts on row 0
+    /// (`FUN_00046dd0`)
     pub cursor: usize,
     /// once closed: true for はい, or for a list's row (the row is `cursor`)
     pub answer: Option<bool>,

@@ -143,7 +143,7 @@ Read from the code (2026-12-10):
 - **The GE view** (`FUN_000d5d14`): the pitch and yaw of target − eye make a quaternion (`FUN_000d5d84`); its
   conjugate gives the rotation, then Rz(−roll) is applied (`FUN_000e4d1c`), then the translation by −eye
   (`FUN_000e4d84`). The projection (`FUN_000d7330`) uses the FOV and the aspect 480 / 272.
-- The engine builds a look-at view with the up vector turned by −roll about the forward axis (`Scene::view_proj`).
+- The engine builds a look-at view with the up vector turned by −roll about the forward axis (`Scene::view`).
   Before test 90 it turned by +roll, which tilted the image the opposite way. In KYM scene 114 (`CAMERA_ANIM` 28,
   `KYM_EX` shot 12, roll −8.7° at scene frame 54), the game capture differed from the engine render by a mean
   per-channel difference of 34.7 out of 255 below the HUD bar with +roll (best match over engine frames 50–57, at

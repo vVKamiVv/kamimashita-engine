@@ -868,14 +868,14 @@ or the first-visit dialogs yet.
 
 The engine steps the pages 30 times a second, as the game's menus run (read). The window queues every non-repeat key
 press and release and delivers it at the start of a redraw once 2/30 s have passed (`App::keys`, `App::deliver`). This
-matches the game's 2-update input delay in the menus and battle (`FUN_000c3140`, read; main menu live in test 89,
-battle in tests 73 and 88). A movie takes START without this delay, in the game (`FUN_0001efb4`,
-`FUN_00045b28`, read) and in the engine. Losing window focus drops all queued keys so no press is left without a
-matching release. Once delivered, an Esc that closes the window stops the redraw immediately without handling later
-queued keys or drawing another frame. A held arrow repeats in the menus on 30 Hz frames 6, 9, 12… after delivery,
-timed by the wall clock, as the game's cursor stepped in test 84. Arrow repeat is disabled on the match's card choice
-and the start screen; whether the game's card choice repeats is not yet known. The title's flash and the story list's
-titles' hold follow the timing read above.
+matches the game's 2-update input delay in the menus and battle (`FUN_000c3140`, read; main menu live in test 89, battle
+in tests 73 and 88). A movie takes START without this delay, in the game (`FUN_0001efb4`, `FUN_00045b28`, read) and in
+the engine. Losing window focus drops all queued keys so no press is left without a matching release. Once delivered, an
+Esc that closes the window stops the redraw immediately without handling later queued keys or drawing another frame. A
+held arrow repeats in the menus on 30 Hz frames 6, 9, 12… after delivery, timed by the wall clock, as the game's cursor
+stepped in test 84. Arrow repeat is disabled on the match's card choice and the start screen. The game's card choice
+does repeat (`FUN_0003f5e8` reads the arrows from `DAT_0023f0a4`; read, not seen live). The title's flash and the story
+list's titles' hold follow the timing read above.
 
 **Checked** frame by frame (test 99, 2026-12-20): the frames of `--menu --out` against test 93's captures, one for each
 update. An update fits when the engine's same update is the nearest one, or tied with it. The difference is the mean

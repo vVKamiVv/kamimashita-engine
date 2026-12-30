@@ -137,7 +137,7 @@ The [file registry](file-system.md#the-file-registry-eboot) (`FUN_00005fec`) fin
   | 0xD / 0xE, 0x11 / 0x12, + 0xF | `FUN_0003a2bc` | a card's or combo line's bar push, when the bar starts to move: for the player's side 0xD (under 300) or 0xE, against it 0x11 or 0x12; a CPU attacker's push of 300 or more adds 0xF; none for a push of 0 or a special | 38 | played |
   | 0x14 / 0x15 | `FUN_00073bb0` | a gauge set with its animation, above / below the old value | 17 | played |
   | 0x16 | `FUN_00073fd4` | a shown gauge reaching 1000 | 2 | played |
-  | 0x1C | `FUN_00070e94` | the round's title and 開始, each on its second frame | 2 | played |
+  | 0x1C | `FUN_00070e94` | the round's title on its second frame, 開始 on its third | 2 | played |
   | 0x17 | `FUN_0003c5dc` | a combo line starting with a next line queued, the first line too (both sides; seen live in test 55) | 0 | played, at the line's start |
   | 0x1A | `FUN_00071fdc` | 割込, a cut-in ([battle-flow.md](battle-flow.md)) | 1 | played, on frame 46 of the cut card (6 frames before the cut on frame 52; live in tests 57 and 85) |
   | 3 | `FUN_0007484c` | the player's card choice starts; stopped when it ends (a 5.2 s sample, not a loop: its 4,063 frames' flag bytes are 0, then 1, end with the repeat bit clear, then one padding frame 7; no frame has 3, loop end; read from `es_s_btl.pbd`) | 14 | in the window (test 54) |

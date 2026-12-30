@@ -120,7 +120,7 @@ impl Ama {
             Kind::Float => {}
             Kind::Tex => {
                 v.i = i32_at(d, o);
-                v.f[..4].fill(0.0); // texture, clamp flag and two unknown words: only the UV rect interpolates
+                v.f[..4].fill(0.0); // texture, clamp flag and two words never read: only the UV rect interpolates
                 // the clamp flag, held from key to key as the texture is (mix keeps the first key's flash)
                 v.flash[0] = (u32_at(d, o + 4) != 0) as u8 as f32;
             }

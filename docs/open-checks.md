@@ -133,7 +133,7 @@ round's end with the replay offer ([battle-flow.md](battle-flow.md#the-round)). 
   - *One update of clear colour* before the loser's line (seen in tests 98 and 99). The engine does not draw it.
   - *The clear colour* comes from the last scene's preset. A few presets have another colour than the rest of their
     stage. No round that ended on one was compared.
-  - *Not in the engine:* the reversal and its line, the winner's line, the match's end (phase 6) and the replay offer.
+  - *Not in the engine:* the reversal and its line, the winner's line and the replay offer.
 
   Check: end a round live with nothing recorded, and capture a round's end in a match with KAB.
 - **A deck that runs out, and card 517.** Test 92 filled side 0's deck with copies of one card in a free battle and left
@@ -158,6 +158,10 @@ round's end with the replay offer ([battle-flow.md](battle-flow.md#the-round)). 
   should go down for the first time on the update that sets it (inferred;
   [battle-flow.md](battle-flow.md#drawing-and-the-cpus-choice)). The same is assumed for the wait at a turn's start.
   Check: log player +0x5B0 on every update from the card's start and from a turn's state 0.
+- **A combo at a win, and a held arrow on the hand.** Both are read from the code, not seen live, and the engine does
+  neither. When a combo line wins the round, the game still plays the next line if its buttons were pressed
+  (`FUN_00038634`, `FUN_00038b1c`). A held ← or → turns the hand again and again (`FUN_0003f5e8` reads `DAT_0023f0a4`).
+  Check: land a combo line's buttons as the line takes the bar to ±1000; hold an arrow on side 0's turn.
 
 ## Battle screen
 
@@ -278,9 +282,10 @@ Test 100 captured 46 scenes in the test PPSSPP, once per update, and compared th
   (`FUN_00059bf4`, `FUN_0001a848`; read from the code, 2026-12-16, [talk-lines.md](talk-lines.md)). Check: create a
   theater in the game, choose 動画変換, and compare the shown file sizes and running time with the sum of +0x7C.
 - **Other menu pages' sprites.** Every menu page captured in tests 84 and 89 matches its `.ama` sprites drawn with
-  `ama_dump.py` (test 90, [sprite-format.md](sprite-format.md)). Not yet compared (no captures): the story animals, the
-  other stories' skylines, the rank stamps, the main menu's opened columns, the title's flash, dialog kinds 8 and 9,
-  and the other pages (character select, エクストラ, the net lobby). Check: capture them in the test PPSSPP.
+  `ama_dump.py` (test 90, [sprite-format.md](sprite-format.md)). Test 99 compared the title's flash and シングルモード's column
+  through the engine. Not yet compared: the story animals, the other stories' skylines, the rank stamps, the main menu's
+  other columns, dialog kinds 8 and 9, and the other pages (character select, エクストラ, the net lobby). Check: capture them
+  in the test PPSSPP.
 
 ## Menus
 
@@ -380,9 +385,10 @@ Open research questions; the details are in each document's own section. Test 10
 is left:
 
 - The save ([save-format.md](save-format.md#not-yet-known)): what fields +0x04, +0x0C, +0x10 and +0x5DFA are for;
-  whether the inferred use of +0x1C is right; and the layout of `SDEDIT.BIN`, a conversation made in 妄想, the mode for
-  making a conversation. Check: set memory breakpoints on the fields through a new game, a battle and the menus. Save a
-  conversation with `EncryptSave = False`, and compare the file with what was made.
+  whether the inferred use of +0x1C is right; what the unlocks 0x45 and 0xB0–0xB7 and each item from 0x11AD to 0x1220
+  are; and the folder and layout of `SDEDIT.BIN`, a conversation made in 妄想, the mode for making a conversation. Check:
+  set memory breakpoints on the fields through a new game, a battle and the menus. Save a conversation with `EncryptSave
+  = False`, and compare the file with what was made.
 - Battle: what some system lines were made for: 15–17 and 22 of every character, and 43 of all but KYM. No code plays
   them, so their purpose can only be inferred ([battle-flow.md](battle-flow.md#not-yet-known)). Check: not yet planned.
 - Battle: why the loser's line comes 1 update later in some rounds. A likely reason is read from the code but not

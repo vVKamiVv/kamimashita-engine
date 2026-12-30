@@ -44,7 +44,7 @@ def presets(data):
 
 
 def layouts(data):
-    """STAGE_XXX.amb: 40 entries, each u32 count + count x 68-byte part placements."""
+    """STAGE_XXX.amb: 40 entries (HAV 11), each u32 count + count x 68-byte part placements."""
     out = []
     for _, off, size, _, _ in entries(data):
         out.append(records(data[off:off + size], 68, "<5i9fi2f"))
@@ -71,7 +71,8 @@ def dump(rom, s):
     cams = records(rd(f_cam, "bin"), 4, "<i")
     print(f"== stage {s} {name}: {data[0]} presets, camera ranges {data[1:9]}, cameras {[c[0] for c in cams]}")
     for i, p in enumerate(parts(rd(f_parts, "bin"))):
-        print(f"  part {i:2}: textures {p[0]} model {p[1]} anim {p[2]} start {fmt(p[4])} loop {fmt(p[5])} {fmt(p[6])}-{fmt(p[7])}")
+        print(f"  part {i:2}: textures {p[0]} model {p[1]} anim {p[2]} start {fmt(p[4])} "
+              f"sound {fmt(p[5])} tone {fmt(p[6])} frame {fmt(p[7])}")
     for i, p in enumerate(presets(rd(f_scene, "bin"))):
         cam = "reset" if p[0] == -2 else "keep" if p[0] == -1 else camera(data[1:9], p[0])
         print(f"  preset {i:2}: camera {p[0]} {cam} layout {p[1]} clear {p[2:5]} fog {fmt(p[5])}-{fmt(p[6])} {p[7:10]}")

@@ -1,11 +1,10 @@
 # The battle screen (HUD)
 
-The battle screen is drawn from sprite files in the [`#AMA` format](sprite-format.md). They are unnamed files of
-the `menu` group. A HUD manager plays their animations and sets their frames from the battle's values. The engine
-draws the bar, the gauges, the bar-tip icon, the hand, the round title, the matchup banner, the combo counter and the
-button prompts (`engine/src/hud.rs`),
-and the subtitle and the front card's text with the game's font ([font-format.md](font-format.md), checked in tests
-31, 32 and 92).
+The battle screen is drawn from sprite files in the [`#AMA` format](sprite-format.md). They are unnamed files of the
+`menu` group. A HUD manager plays their animations and sets their frames from the battle's values. The engine draws the
+bar, the gauges, the bar-tip icon, the hand, the round title, the round card, the matchup banner, the combo counter and
+the button prompts (`engine/src/hud.rs`), and the subtitle and the front card's text with the game's font
+([font-format.md](font-format.md), checked in tests 31, 32 and 92).
 
 Found from the EBOOT (module addresses, base 0x08804000 at run time). Marks: **checked** = compared with a frame of the
 running game ([testing.md](testing.md); first in tests 30–35, 2026-12-04, later tests are named at the fact); **read** =
@@ -543,13 +542,13 @@ turn showed no banner, only the subtitle "……".
 
 ## Other widgets (read)
 
-- **Round title** (`FUN_000710c0`, from `FUN_00043398` at each round's start): in a free battle (setup words 7
-  and 8, chapter and other battle, both −1) "×" with both player cards for 30 frames, then 壹/貳/參試合目 for 30
-  frames, then 開始 for 30, each over the letterbox (anim 5) and with sound effect 0x1C on its second frame (heard
-  live in test 53; the engine plays it). Other battles start at the round's title. These animations are shown, not
-  played (`FUN_00070e94` only counts down), so each stays on its frame 0, a full-screen colour card. **Checked**
-  (tests 34 and 85): shot 42 of test 30 is the olive 壹試合目 card with the letterbox, and test 85 matched the 貳試合目
-  card (mean 0.39 levels), as the engine draws them.
+- **Round title** (`FUN_000710c0`, from `FUN_00043398` at each round's start): in a free battle (setup words 7 and 8,
+  chapter and other battle, both −1) "×" with both player cards for 30 frames, then 壹/貳/參試合目 for 30 frames, then 開始 for
+  30, each over the letterbox (anim 5) and with sound effect 0x1C, the title's on its second frame and 開始's on its third
+  (heard live in test 53; the frames are from the code and the counts below; the engine plays it). Other battles start
+  at the round's title. These animations are shown, not played (`FUN_00070e94` only counts down), so each stays on its
+  frame 0, a full-screen colour card. **Checked** (tests 34 and 85): shot 42 of test 30 is the olive 壹試合目 card with the
+  letterbox, and test 85 matched the 貳試合目 card (mean 0.39 levels), as the engine draws them.
 
   **Checked** live (tests 96, 98, 99 and 102, every update logged). Each round starts the same way, round 1 included:
 
@@ -683,23 +682,22 @@ turn showed no banner, only the subtitle "……".
     count and side 1's banner). An animation that the battle code starts has stepped once before it is first drawn,
     so it shows its frame 1 first. One that starts on the update before a scene is on frame 2 at the scene's frame 0.
     An animation that a widget starts itself, such as the race's prompts and timer, shows from its frame 0.
-  - *Timed press* (`FUN_0007203c` with the key 0–6, the press's frame and the wide flag; update `FUN_000729bc`). A
-    timer counts down from the press's frame. At 39 the button shows (`FUN_00072ea4`: key 0 △ anim 6, 1 ○ 4, 2 ✕ 5,
-    3 □ 7, 4 L 8, 5 R 9, 6 L+R 10) with its backing (11 for a face button, 12 for L or R, 13 for L+R). At 22 the
-    rings show (`FUN_00072690`: 14 and 15, a ring closing in over 22 frames; the wide window's 21 instead, a red
-    ring of 連打, "mash"). The result (`FUN_00072088`): a landed press plays 19 (the wide window's 20, 打) and
-    flashes 16 (17 for L or R, 18 for L+R) for 3 frames (`FUN_0007276c`), with sound effect 4 + the press's number
-    (5 / 6 / 7 for presses 1–3: the attacker's step, which `FUN_000307c8` keeps at +0x60), 0x17 for the wide window
-    on its landing press and on each right press after it (test 87: 0x17 seven times, from `FUN_00072088` through
-    `FUN_00069f44`); a press missed by a key plays sound effect 8. A press not made at all plays none (the
-    calls come only from a key). Either result hides the button and backing,
-    except in the wide window. In the wide window each further right press after the landing one plays 20 again
-    (`FUN_00030efc` state 2). `FUN_000721f0` hides all but 19 and 20 on the frame the press is decided, or for the
-    wide window when it closes (test 55), as the engine does. **Checked** (test 99, run c1, every update logged): a
-    press sent through the debugger registered 4 updates later. The hit first shows its frame 1, on the update the
-    button goes, and the flash shows for 2 updates. The hit then plays on into the next scene. Drawn on the same
-    frames, the engine differs from the game by 1.0–3.2 of 255 on the narrow prompts, 0.6–1.7 on the wide one, 0.1–1.2
-    on the burst (打) and 1.2–2.1 on the hit in the next scene.
+  - *Timed press* (`FUN_0007203c` with the key 0–6, the press's frame and the wide flag; update `FUN_000729bc`). A timer
+    counts down from the press's frame. At 39 the button shows (`FUN_00072ea4`: key 0 △ anim 6, 1 ○ 4, 2 ✕ 5, 3 □ 7, 4 L
+    8, 5 R 9, 6 L+R 10) with its backing (11 for a face button, 12 for L or R, 13 for L+R). At 22 the rings show
+    (`FUN_00072690`: 14 and 15, a ring closing in over 22 frames; the wide window's 21 instead, a red ring of 連打,
+    "mash"). The result (`FUN_00072088`): a landed press plays 19 (the wide window's 20, 打) and flashes 16 (17 for L or
+    R, 18 for L+R) for 2 frames (`FUN_0007276c`, a count of 3), with sound effect 4 + the press's number (5 / 6 / 7 for
+    presses 1–3: the attacker's step, which `FUN_000307c8` keeps at +0x60), 0x17 for the wide window on its landing
+    press and on each right press after it (test 87: 0x17 seven times, from `FUN_00072088` through `FUN_00069f44`); a
+    press missed by a key plays sound effect 8. A press not made at all plays none (the calls come only from a key).
+    Either result hides the button and backing, except in the wide window. In the wide window each further right press
+    after the landing one plays 20 again (`FUN_00030efc` state 2). `FUN_000721f0` hides all but 19 and 20 on the frame
+    the press is decided, or for the wide window when it closes (test 55), as the engine does. **Checked** (test 99, run
+    c1, every update logged): a press sent through the debugger registered 4 updates later. The hit first shows its
+    frame 1, on the update the button goes, and the flash shows for 2 updates. The hit then plays on into the next
+    scene. Drawn on the same frames, the engine differs from the game by 1.0–3.2 of 255 on the narrow prompts, 0.6–1.7
+    on the wide one, 0.1–1.2 on the burst (打) and 1.2–2.1 on the hit in the next scene.
   - *Sequence* (`FUN_00071dc8` with n = 0–3 and the buttons; `FUN_00072c60` lays it out). Its n + 2 buttons move
     left by 90 / 60 / 30 / 0 pixels for n = 0–3 (anims 22–46). Slots 22 to 23 + n play frames 0–38, icons 30 − n
     to 31 a button's range (△ 50–73, ○ 0–23, ✕ 75–98, □ 25–48), each fading in. Button k is i = 3 − n + k: landed

@@ -9,7 +9,7 @@ Layout (offsets file-relative; the game relocates them to pointers, FUN_000f572c
   header  0x10 animation count, 0x14 table of root nodes, 0x18 segment count, 0x1C/0x20/0x24 segment, A, B lists
   node    0x04 first child, 0x08 next sibling, 0x0C previous node in file, 0x10 segment, 0x14 index
   segment 0x00 flags, 0x04 track A, 0x08 track B, 0x0C child transform C, 0x10 events, 0x14 index,
-          0x18 next segment (always itself = segment loops), 0x1C length, 0x20 f32 rect x0 y0 x1 y1 (all 0 = no quad)
+          0x18 next segment (0 = none, itself = segment loops), 0x1C length, 0x20 f32 rect x0 y0 x1 y1 (all 0 = no quad)
   track   0x00 loop bits per sub-track, 0x04 + 4*i s16 key count, s16 length; A/B: sub i times/values at 0x10 + 8*i,
           C: at 0x18 + 8*i. Key time = s16 frame, s16 interpolation (0 step, 1 linear, 2 Catmull-Rom);
           value = 32 bytes. A0 scale x, y, rotation (deg); A1 position x, y, z; B0 s32 texture (-1 none), u32 clamp,
@@ -189,7 +189,7 @@ def draw(canvas, q, texs):
     if q["blend"] == 2:  # 0xA2: src * alpha + dst
         dst[..., :3] += rgba[..., :3] * a
         dst[..., 3:] = np.minimum(1, dst[..., 3:] + a * rgba[..., :3].max(-1, keepdims=True))
-    else:  # 1 = 0x32 alpha blend (0 = alpha test and 3 = subtract do not occur in the files)
+    else:  # 1 = 0x32 alpha blend (no drawn quad uses 0 = alpha test or 3 = subtract)
         dst[...] = np.concatenate([rgba[..., :3] * a, a], -1) + dst * (1 - a)
 
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
-//! Scene viewer: a battle stage, characters playing motions, and the camera, drawn with the game's own data.
-//! Set a view up by hand, or play one of the game's scenes with --scene.
+//! The Kamimashita Engine: plays the game's title, menus, story list and battles with the game's own data. It also
+//! draws a stage and characters set up by hand, or one of the game's scenes with --scene.
 //!
 //!   kamimashita_engine [--iso FILE] [--eboot FILE] [--stage CLS] [--preset N]
 //!               [--char CHR[:MOTION[:x,z,yaw]]]... [--camera FILE:SHOT[:anchor char]]
@@ -23,7 +23,7 @@
 //!               [--out DIR [--frames N] | --window]
 //!
 //! --battle plays a battle with the battle rules and prints each card, the bar and the gauges; --seed is the
-//! starting state of the game's random numbers (which cards side 0 draws). --picks are side 0's first choices:
+//! starting state of the game's random numbers (cards drawn, a CPU's choices). --picks are side 0's first choices:
 //! a hand slot's card (1-3), a combo from a slot (c1-c3) or a special (s); the engine's own rule plays the rest.
 //! --out renders the match's scenes; --window plays it, with side 0's choices from the keys.
 //!
@@ -105,7 +105,7 @@ const PSP_H: u32 = 272;
 
 struct Data {
     iso: disc::Iso,
-    /// `rom/rom.cpk`, where every file but the movies and the font is
+    /// `rom/rom.cpk`, where every file but the story's movies and the font is
     rom: disc::Cpk,
     /// `rom/exrom.cpk`: the story's movies (`.pmf`) and their sound (`.adx`)
     exrom: disc::Cpk,
@@ -224,7 +224,8 @@ impl Data {
 
     /// --line CHR:N: what talk line N of the character plays (FUN_00031a94 -> FUN_000569d8): the scene from the
     /// character's scene table, or the common one when +0x74 < 0, and the lip-sync line and mouth row. Prints it.
-    /// shortcut: FUN_000569d8's random swaps of a few common scenes (51/52, 119/128, 130/131) are not reproduced
+    /// shortcut: FUN_000569d8's swaps of a few common scenes are not reproduced: 131 becomes 130 three times in ten;
+    /// on CTY the chapter picks 119 or 128, and setup word 12 picks 51 or 52 (in 80 % of plays, else 131)
     /// Returns the scene (on `stage`), the lip-sync line, the RANDOM_MOTION rows, the voice and the movie.
     /// With the listener's character, also the listener's scene (`FUN_00066270`), if the line has one.
     #[allow(clippy::type_complexity)]
@@ -502,8 +503,8 @@ impl Data {
                         continue;
                     }
                 }
-                // shortcut: a round whose two decks run out ends at once (the bar's sign decides, a tie to side 0);
-                // what the game does then is not checked; a special decided as an interrupt still plays first
+                // a round whose two hands are empty ends: the bar's sign decides, a tie goes to side 0 (FUN_0003b210,
+                // read, not seen live). shortcut: a special decided as an interrupt still plays first
                 if !special_next && cut_combo.is_none() && hands.iter().all(|h| h.is_empty()) {
                     b.out_of_cards();
                     println!("both out of cards");
@@ -669,7 +670,8 @@ impl Data {
                             shown.gauge[side] = (gauge[side] - 100).max(0);
                         }
                         // the next line and its buttons, which side 0 presses during this line's scene
-                        // shortcut: the combo stops at a win; the game's check there is not read yet
+                        // shortcut: the combo stops at a win; the game plays a queued line on whatever the bar is
+                        // (FUN_00038634, FUN_00038b1c; read, not seen live)
                         let next = match b.winner() {
                             Some(_) => None,
                             None => {
@@ -1064,9 +1066,9 @@ struct Args {
     out_given: bool,
     scale: u32,
     window: bool,
-    /// the start screen (also when the program is run without options)
+    /// --menu: the game's title and menus (also when the program is run without options)
     menu: bool,
-    /// --menu with --out: the buttons pressed, each with its update
+    /// --keys, for --menu or a match in the window, with --out: the buttons pressed, each with its update
     keys: Vec<(u32, winit::keyboard::KeyCode)>,
     /// --seed was given; else each match the window starts takes a new one
     seeded: bool,
@@ -1962,8 +1964,7 @@ struct Hud {
 /// A text's texture set, its size, and the point `at` places.
 type TextTex = (usize, usize, usize, [f32; 2]);
 
-/// Draw priority of the battle screen (FUN_00006d2c), and its texture sets: this + the `.ama` file ID; texts get
-/// TEXT_SET + n.
+/// Draw priority of the battle screen (FUN_00006d2c)
 const HUD_LAYER: i32 = 13;
 /// The texture sets of a movie's frame: the window's (`window::Playing`), a scene's
 const MOVIE_SET: usize = 300_000;
@@ -1992,10 +1993,11 @@ fn screen_fill(col: [f32; 4]) -> SpriteDraw {
     let q = [vert(0.0, 0.0), vert(0.0, 272.0), vert(480.0, 0.0), vert(480.0, 272.0)];
     ([0, 1, 2, 2, 1, 3].map(|k| q[k]).to_vec(), None, false, HUD_LAYER, [0.0; 4])
 }
+/// The battle screen's texture sets: this + the `.ama` file ID; texts get TEXT_SET + n
 const HUD_SET: usize = 100_000;
 const TEXT_SET: usize = 200_000;
 /// The subtitle (FUN_00037264): size 20, centred at x 240, its line box's bottom at y 268. Text is drawn at size / 24
-/// of the font's pixels (fitted to a game frame: 0.83).
+/// of the font's pixels (the 24 is from the font's header, `pgf::Font::scale_box`).
 const SUBTITLE_SIZE: f32 = 20.0;
 const SUBTITLE_AT: [f32; 2] = [240.0, 268.0];
 /// The front card's text (FUN_00075444), written vertically at size 13: scaled 13 / 20 by the font's column width
@@ -2341,14 +2343,12 @@ type BattleScene = (
 
 /// --battle with --out: the match's scenes one after another in one frame sequence, as the battle shows them: the
 /// round's start line, each card's line and the defender's reply (after a push of 300 or more), each combo line, the
-/// round's loser's line.
-/// The speaker is the scene's side 0 with its battle side as role (as the tutorial's TUB line 49 plays). The camera and
-/// each character's last pose carry over from one scene to the next (`scene::Player::next_scene`), as the scenes that
-/// set neither expect.
-/// --frames caps the total.
-/// Side 0's button prompts are drawn as the engine's own side 0 lands them (hud::Prompt::landed).
-/// shortcut: the match's end is not drawn (phase 6: the winner's line and the result pages); models are the base ones,
-/// not the setup's words 4 and 5; each scene's random numbers (player+0x38/+0x3C) come from --seed, not the game's
+/// round's loser's line. The speaker is the scene's side 0 with its battle side as role (as the tutorial's TUB line 49
+/// plays). The camera and each character's last pose carry over from one scene to the next
+/// (`scene::Player::next_scene`), as the scenes that set neither expect. --frames caps the total. Side 0's button
+/// prompts are drawn as the engine's own side 0 lands them (hud::Prompt::landed). shortcut: the match's end is not
+/// drawn (phase 6's winner's line and phase 7's result pages); models are the base ones, not the setup's words 4 and 5;
+/// each scene's random numbers (player+0x38/+0x3C) come from --seed, not the game's
 fn render_battle(a: &mut Args, data: &Data, s: &battle::Setup, shown: &[BattleScene]) {
     let (device, queue) = gpu();
     let mut r = render::Renderer::new(device, queue, wgpu::TextureFormat::Rgba8Unorm);
@@ -2769,7 +2769,7 @@ mod window {
             }
             // a round's start line plays after its title
             // shortcut: the scene's frame-0 sounds play as the title starts (--out holds them back); CMN scene 135,
-            // the start line's in every setup tried, has none there
+            // every character's start line's, has none there
             let lead = if self.starts { hud::LEAD as i32 } else { 0 };
             let mut f = (since(self.start) * 30.0) as i32 - lead;
             // the BGM starts again, as --out mixes it
@@ -2923,7 +2923,7 @@ mod window {
                             None => {}
                         }
                     }
-                    // a card with no reply: its gauge rises as its scene ends (no tone when nothing changed)
+                    // a card with no reply: its gauge rises 2 updates after its scene (no tone if nothing changed)
                     Some(Ev::Meters(m)) => self.screen.set(m, false, None),
                     Some(Ev::Ask(ask)) => {
                         (self.asked, self.turn) = (Some(now()), None);
@@ -3717,16 +3717,16 @@ mod window {
         Main,
     }
 
-    /// The list's row taken after the story battle `at`, as (chapter, battle) (`FUN_00047df8`). A win in chapter 0
-    /// or in a chapter's battle 3 ends the story: the main menu whatever the row. Rows 0 and 1 play on (port-only:
-    /// row 1's deck edit, sequence 22, is not in the engine, so it plays on as row 0); row 2 the story list, row 3
-    /// the main menu.
     /// A win in the tutorial or in a chapter's battle 3: the game shows no list and goes to the main menu after its
     /// result pages (`FUN_00047df8`; seen after chapter 1's battle 3, test 93).
     fn ends_story((c, b): (usize, usize), won: bool) -> bool {
         won && (c == 0 || b == 3)
     }
 
+    /// The list's row taken after the story battle (chapter, battle) (`FUN_00047df8`). A win in chapter 0 or in a
+    /// chapter's battle 3 ends the story: the main menu whatever the row. Rows 0 and 1 play on (port-only: row 1's
+    /// deck edit, sequence 22, is not in the engine, so it plays on as row 0); row 2 the story list, row 3 the main
+    /// menu.
     fn decide((c, b): (usize, usize), won: bool, row: usize) -> Next {
         if ends_story((c, b), won) {
             return Next::Main;
@@ -4153,13 +4153,14 @@ mod window {
     /// The window and its surface.
     type Shown = (Arc<Window>, wgpu::Surface<'static>);
 
-    /// The window: a free scene, a match (`live`), or the start screen (`menu`), which comes back after a match.
+    /// The window: a free scene, a match (`live`), the game's title, logo page, main menu and story list, or the
+    /// engine's start screen (`menu`), which comes back after a match started there or with --battle.
     struct App {
         args: Args,
         data: &'static Data,
         live: Option<Live>,
         menu: Option<Menu>,
-        /// the game's title page, before the start screen
+        /// the game's title page
         title: Option<TitleScreen>,
         /// the game's logo page, after the title was left alone
         logo: Option<LogoScreen>,
@@ -4173,7 +4174,8 @@ mod window {
         main: Option<MainScreen>,
         /// the game's story list, from the main menu's ストーリーモード
         story: Option<StoryScreen>,
-        /// the story battle a match was started from, as (chapter, battle), and the list after it
+        /// the story battle a match was started from, as (chapter, battle), and the result
+        /// pages and the list after it
         story_back: Option<(usize, usize)>,
         after: Option<After>,
         /// the BGM list entry on the BGM stream, if any
@@ -4264,8 +4266,8 @@ mod window {
         }
 
         /// Plays entry `i` of the BGM list (registry category 29) on the BGM stream, unless it plays already.
-        /// shortcut: whether the game restarts a track already playing is not read; a round's restart decodes the
-        /// whole track again on this thread, about one frame's time
+        /// shortcut: the game restarts a track already playing (`FUN_00033198` does not check what plays, read); a
+        /// round's restart decodes the whole track again on this thread, about one frame's time
         fn play_music(&mut self, i: Option<usize>) {
             if self.music == i {
                 return;
@@ -4439,7 +4441,7 @@ mod window {
                 }
                 return;
             }
-            // the story list: ←/→ choose, Z is ○, V is ✕, X is △
+            // the story list: ←/→ choose, Z is ○, V is ✕, X or C is △
             if let Some(s) = &mut self.story {
                 if down {
                     match k {
@@ -4562,7 +4564,7 @@ mod window {
             }
             // an arrow held repeats in the menus on the game's 30 Hz frames 6, 9, 12… after the press (`DAT_0023f0a4`,
             // press plus repeat; ○, ✕ and the rest do not repeat). shortcut: the match's card choice and the
-            // engine's start screen do not repeat; whether the game's card choice does is not yet known
+            // engine's start screen do not repeat; the game's card choice does (`FUN_0003f5e8`; read, not seen live)
             if let Some((k, t0, n)) = self.arrow
                 && (self.title.is_some() || self.main.is_some() || self.story.is_some() || self.after.is_some())
             {
@@ -4583,8 +4585,8 @@ mod window {
             // (`FUN_00097270(0.2, c)`, `FUN_0009724c(0.2, 1)`; the screens in between stay black until the menu
             // manager's vt+0x54 returns non-zero, `FUN_00015b64`, `FUN_00018c64`; the engine has no such hold). The
             // title page has closed on a choice, fading to white (`FUN_0001fa88`).
-            // はじめから leads into the tutorial in the game (sequence 24, with its story scene and dialogs, not there
-            // yet): its match. つづきから goes to the main menu (the game loads the save first; port-only: no saves
+            // はじめから leads to the tutorial's match, as in the game (sequence 24; page 24's result after it is not
+            // there yet). つづきから goes to the main menu (the game loads the save first; port-only: no saves
             // yet), and so does データインストール (port-only: not in the engine)
             if let Some(c) = self.title.as_ref().and_then(|t| t.page.chosen)
                 && self.faded(true)
@@ -5032,8 +5034,7 @@ mod window {
         println!("{n} frames -> {}", app.args.out);
     }
 
-    /// Opens the window: `live` is a match to play (--battle), else the start screen (--menu) or a free scene.
-    /// After a match the start screen shows.
+    /// Opens the window: `live` is a match to play (--battle), else the title (--menu) or a free scene.
     pub fn run(args: Args, data: &'static Data, live: Option<Live>) {
         let el = EventLoop::new().unwrap();
         let mut app = App::new(args, data, live);

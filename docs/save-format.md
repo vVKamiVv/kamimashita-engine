@@ -263,5 +263,5 @@ The engine does not read or write saves yet. What needs them is listed in [engin
 
 - What +0x04, +0x0C, +0x10 and +0x5DFA are for, and the layout of `SDEDIT.BIN`.
 - Whether the inferred use of +0x1C is right.
-- What each item from 0x11AD to 0x1220 is.
+- What each item from 0x11AD to 0x1220 is, and what the unlocks 0x45 and 0xB0–0xB7 are.
 - Whether a real PSP loads an encrypted save that PPSSPP wrote ([Files](#files)).

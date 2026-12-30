@@ -105,7 +105,8 @@ fn fields(d: &[u8], n: usize) -> (usize, usize) {
 }
 
 impl Effect {
-    /// FUN_000dc224. `file` is an `.ame`; one seed always plays the same way (the game's sequence is not known).
+    /// FUN_000dc224. `file` is an `.ame`; one seed always plays the same way (the game's comes
+    /// from the clock at start-up).
     pub fn new(file: Vec<u8>, seed: u32) -> Effect {
         assert_eq!(&file[..4], b"#AME", "not an #AME");
         let d = Rc::new(file);

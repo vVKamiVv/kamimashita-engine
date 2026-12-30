@@ -9,8 +9,9 @@ the same name (its textures, the same `#AMT` format as the models' textures: [mo
   order ([file-system.md](file-system.md#the-file-registry-eboot)).
 - The battle screen's sprites (`menu` group, ID13659–ID13733, [battle-screen.md](battle-screen.md)) use the same
   format. The bar, gauge and hand files (ID13707, ID13713, ID13711) were checked against the game (test 30,
-  2026-12-04). Menu pages captured in tests 84 and 89 were checked against `ama_dump.py` in test 90 (below); other
-  menu pages are not yet checked.
+  2026-12-04). Menu pages captured in tests 84 and 89 were checked against `ama_dump.py` in test 90 (below), and
+  the result pages through the engine in test 102 ([menus.md](menus.md#after-a-story-battle)). The other menu pages are
+  not yet checked.
 
 `tools/scripts/ama_dump.py FILE.ama [ANIM FRAME OUT.png]` lists a file's animations (node tree, segment lengths,
 the textures each one uses) or renders one animation frame to a 480×272 PNG.
@@ -113,7 +114,7 @@ segment
 0x0C  u32  track C (the children's transform)
 0x10  u32  events (unused: read from the code)
 0x14  u32  index
-0x18  u32  next segment (in every file: the segment itself)
+0x18  u32  next segment (0 = none, the segment itself = it loops)
 0x1C  u32  length (frames)
 0x20  f32  rect x0, y0, x1, y1 (all 0 = no quad)
 
@@ -144,7 +145,9 @@ B0 +8/+0xC and B1 +0x18/+0x1C are not read. The segment flag 0x10000 is tested n
 
 - An animation has one time t, in frames, for all its nodes: animation frame N is t = N. Fractions interpolate.
 - **Segments** (`FUN_000f5c28`): when t reaches a segment's length, the next segment plays with t − length.
-  Every segment links to itself, so a segment loops.
+  A segment that links to itself loops. One with no next segment is the last, and its time runs on. Of the 5,443
+  segments in the 273 files, 5,299 have no next one, 124 link to themselves and 20 link to another one (ID13659 and
+  ID14081; counted in the files).
 - **Sub-tracks** (`FUN_000f3588` and its siblings): with the sub-track's loop bit, t becomes int(t) modulo the
   length plus the fraction (`FUN_000f530c`); without it, t is clamped to the length.
 - **Keys** (`FUN_000f5340`): the key used is the last one whose time ≤ int(t) (at t = length: the last key). Step
@@ -220,9 +223,11 @@ sprite.
   `FUN_0008a6dc`, so the test 90 comparison script added it under the button bar.
 - `ama_dump.py` clamps every texture at its edges. The main menu's skyline (clamp word 0) matched only after repeating
   its 512-pixel-wide texture twice side by side, matching the game's texture wrap.
-- Not yet compared (no captures): the story animals (ID14147 animations 1–5), the other stories' skylines, the rank
-  stamps (ID14145 animations 13–18), the main menu's opened columns (ID14199 animations 10–58), the title's flash
-  (ID14157 animation 2), dialog kinds 8 and 9, and the other pages (character select, エクストラ, the net lobby).
+- Test 99 compared the title's flash and シングルモード's column with the game, as the engine draws them
+  ([menus.md](menus.md#in-the-engine)). Not yet compared: the story animals (ID14147 animations 1–5), the other
+  stories' skylines, the rank stamps (ID14145 animations 13–18; test 93 captured two, the engine draws none), the main
+  menu's other columns (in ID14199 animations 10–58), dialog kinds 8 and 9, and the other pages (character select,
+  エクストラ, the net lobby).
 
 ## Not yet known
 

@@ -300,7 +300,7 @@ pub struct Hand {
     next: usize,
     pub slots: [Option<usize>; 3],
     /// player +0x5CC: draw a random undealt card (every player, FUN_0003c048) instead of the next one (the CPU
-    /// of a story battle, FUN_0003d184)
+    /// until a round has been played, FUN_0003d184)
     random: bool,
 }
 
@@ -379,8 +379,9 @@ impl Hand {
         self.slots.iter().all(Option::is_none)
     }
 
-    /// FUN_000407b4, a story battle's CPU (player +0x5A4): the slot holding the earliest deck position, so in a
-    /// battle's first round (drawn in order) the deck plays in order. Its combo roll (AI record +0x14) comes first.
+    /// FUN_000407b4, the CPU in story and other battles (player +0x5A4): the slot holding the earliest deck position,
+    /// so in a battle's first round (drawn in order) the deck plays in order. Its combo roll (AI record +0x14) comes
+    /// first.
     pub fn oldest(&self) -> Option<usize> {
         (0..3)
             .filter(|&i| self.slots[i].is_some())
@@ -443,7 +444,7 @@ pub fn ai_record(table: &[u8], chapter: i32, battle: i32, won: [i32; 2]) -> Opti
 /// A battle setup (0x128 bytes): the characters of side 0 and 1, the chapter, the other-battle index (-1 for a
 /// story battle), the battle number and the tutorial flag.
 pub struct Setup {
-    /// word 0: 2 = a story battle
+    /// word 0: 2 in every used setup, the other battles' too
     pub mode: i32,
     pub chr: [usize; 2],
     /// words 4 and 5: each side's model; side 1's 29 turns the CPU's specials off (FUN_0003d1ac, player +0x5A8)
@@ -456,9 +457,9 @@ pub struct Setup {
     pub tutorial: bool,
 }
 
-/// The battle's BGM: an entry of registry category 29 (0-30 BGM, 31 + stage the stage ambience). A story battle
-/// (mode 2, FUN_00033520): chapter 0 -> 8, chapters 1-5 by battle (FUN_00034498), else the other battle's
-/// (FUN_00033be0). shortcut: other modes (FUN_00033a28, by a scene-player word not decoded) give none
+/// The battle's BGM: an entry of registry category 29 (0-30 BGM, 31 + stage the stage ambience). A story battle (mode
+/// 2, FUN_00033520): chapter 0 -> 8, chapters 1-5 by battle (FUN_00034498), else the other battle's (FUN_00033be0).
+/// shortcut: other modes, which no setup has (FUN_00033a28, by character; docs/audio-format.md), give none
 pub fn bgm(s: &Setup) -> Option<usize> {
     const STORY: [[usize; 4]; 5] = [
         [0x13, 0xF, 0xB, 0x10],
@@ -504,7 +505,7 @@ pub fn setup(eboot: &[u8], arg: &str) -> Setup {
     }
 }
 
-/// Talk line files holding story decks (talk db slots 11-17), indexed by the deck map's file number.
+/// The story battles' deck tables (talk db slots 11-17), indexed by the deck map's file number.
 pub const STORY_DECKS: [u32; 7] = [14293, 14284, 14299, 14302, 14309, 14287, 14280];
 /// Opponent decks of the other battles (talk db slots 18-21).
 pub const OTHER_DECKS: [u32; 4] = [14290, 14312, 14296, 14305];
@@ -753,9 +754,9 @@ pub fn interrupt(
     (!ok.is_empty()).then(|| Cut::CutIn(ok[rng.next() as usize % ok.len()]))
 }
 
-/// What side 0 is asked to press during a scene: a special's timed press, a combo's buttons (△ ○ ✕ □ as 0-3), or
-/// a counter's race: its 12 prompts, the CPU's advances (frames from the race's start) and the scene frame its
-/// widget starts on (`start`: the counter line's end, FUN_00036064 waits for it; set by the renderer).
+/// What side 0 is asked to press during a scene: a special's timed press, a combo's buttons (△ ○ ✕ □ as 0-3), or a
+/// counter's race: its 12 prompts, the CPU's advances (frames from the race's start) and the scene frame its widget
+/// starts on (`start`: `SETTLE` updates after the counter line is finished, FUN_00036064; set by the renderer).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Input {
     Press(Press),
@@ -816,9 +817,9 @@ impl From<bool> for Pressed {
 /// has made its 12 (FUN_00072418). Race frames count from the end of its start (`RACE_INTRO`).
 pub const RACE: u32 = 240;
 
-/// The race widget's start (FUN_00072370, FUN_0007319c): anim 0x33 and a 30-frame wait, 0x36 and 0x37 for 30,
-/// 0x38 for 60, then 0x39 to its end, 33 frames (test 69): the race's frame 0 is this many frames into its scene.
-/// The prompts and the timer show one frame before it (test 99).
+/// The race widget's start (FUN_00072370, FUN_0007319c): anim 0x33 and a 30-frame wait, 0x36 and 0x37 for 30, 0x38 for
+/// 60, then 0x39 to its end, 33 frames (test 69): the race's frame 0 is this many frames after its widget starts. The
+/// prompts and the timer show one frame before it (test 99).
 pub const RACE_INTRO: u32 = 153;
 
 /// How long the race's result (0x34 won, 0x35 lost) shows before the battle goes on (FUN_000724b8: 0x2D).

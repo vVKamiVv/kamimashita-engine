@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
-//! Scene interpreter: plays one scene of a `SCENE_<CHR>.amb` file frame by frame, as the game's executor
-//! FUN_0004f674 does (docs/scene-opcodes.md). It runs the commands that place and animate the characters,
-//! move the camera, switch stage presets and faces, and lip-sync side 0's voice. What needs a character's bones, the
-//! bone cameras and the attached particles, is queued for main.rs, which has the models.
+//! Scene interpreter: plays one scene of a `SCENE_<CHR>.amb` file frame by frame, as the game's executor FUN_0004f674
+//! does (docs/scene-opcodes.md). It runs every command a scene uses: characters, camera, stage, faces, sprites,
+//! particles, movies, sounds, and the lip-sync of side 0's voice. What needs a character's bones, the bone cameras and
+//! the attached particles, is queued for main.rs, which has the models.
 use crate::formats::*;
 use crate::particle;
 use glam::{Mat4, Vec3, Vec4Swizzles};
@@ -642,7 +642,7 @@ impl Player {
         if motion {
             self.play(s, v, f, (last, 0.0, 0.0), load);
         } else if let Some(&Some((file, shot))) = self.cam_anims.get(v as usize) {
-            // shortcut: the last shot's flag (camera+0x104) is not decoded; the shot holds its last frame
+            // the game also flags the row's last shot (camera+0x104), which nothing reads; it holds its last frame
             self.start_camera(file, (shot, f, 0.0, None), load);
             if let Cam::Anim {
                 anchor, lock: l, ..
@@ -1077,7 +1077,7 @@ impl Player {
                 *w = Mat4::from_translation(w.w_axis.xyz()) * rotation(Vec3::new(a[1], y, a[3]));
             }
             // CHAR_ROTATE_EX: a0 selector, a1-a3 degrees (relative), a4 mirror, a5 dur.
-            // shortcut: turned in the character's own space (FUN_000e4b4c not decoded); 3 uses, all pitch only
+            // turned in the character's own space, as the game does (read; MYO 108 seen live); 3 uses, all pitch only
             0x20 => {
                 let t = select(a[0] as i32, side, role);
                 let y = if role == 1 && a[4] != 0.0 {

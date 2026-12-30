@@ -48,7 +48,7 @@ def main(data, pick=None):
             r = L[4 + i * 0x7E:4 + (i + 1) * 0x7E]
             s = lambda off: struct.unpack_from('<h', r, off)[0]
             t = texts[s(8) - 1] if 0 < s(8) <= len(texts) else ''
-            print(f'    {k:2}: {CHR[c]} {i:3} power {s(0x16):3} cost {s(0x1A):5} type {s(0x20)} {t.replace(chr(10), " ")}')
+            print(f'    {k:2}: {CHR[c]} {i:3} power {s(0x16):3} cost {s(0x1A):5} type {s(0x12)} {t.replace(chr(10), " ")}')
 
     for tag, a in setups:
         w = struct.unpack_from('<14i', eb, a + F)

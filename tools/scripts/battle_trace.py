@@ -12,7 +12,7 @@ Breakpoints (module base 0x08804000):
 Each hit prints one JSON line with the battle state (*(*(0x1764B8) + 4): +8 state, +0x38 attacker,
 +0x3C defender) and both players (+0x10 gauge, +0x30 phase, +0x30C next deck card, +0x310 hand).
 With --press, presses that button every --every seconds over the same connection (one client only: see
-docs/testing.md). Only the emulated PSP gets input; game memory is not changed.
+docs/testing.md). Only the emulated PSP gets input. Only --no-tutorial changes game memory.
 """
 import argparse, base64, json, struct, time
 from ppsspp_dbg import connect, call, next_event

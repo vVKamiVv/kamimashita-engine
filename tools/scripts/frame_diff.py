@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Compare two folders of frames (frame_00000.png ...), as two `--out` renders write them. For each frame: the pixels
+"""Compare two folders of frames (frame_00000.png ...), as two `--battle`, `--menu` or `--movie` renders with `--out`
+write them (a single scene's frames have four digits and are not read). For each frame: the pixels
 where a channel differs by more than 8, and the mean absolute difference per channel (which also shows small even
 shifts that the count misses). Prints the runs of frames that differ and the totals.
 

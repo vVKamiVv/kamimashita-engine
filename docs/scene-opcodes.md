@@ -211,23 +211,23 @@ the blend and by less than 0.0001 after it.
 | 3B | 1 | `STAGE_ROT_Y` | a0 degrees per frame, a1 frames (≤ 0: a0 is the angle, set at once) | *side0*; turns the stage about the vertical axis: stage+0x5A08 is added to each world part's Y rotation, while the parts' positions, the camera-attached parts and the characters are not turned by this code (`FUN_0002cb64`); a1 > 0 runs a task, and the angle goes back to 0 when it ends (`FUN_0005367c`, `FUN_000612b4`; read from the code, 2026-12-10). The engine does this since test 99 for a1 > 0 (no scene has a1 ≤ 0); MYO 58 matches the game on frames 61–125 (test 100). In-game (MYO 58, overhead shot): 0.25 (31° over 125 frames) vs 1.57 gave clearly different turns | H ✓ |
 | 33 | 0 | `SET_CLEAR_COLOR` | a0–a3 RGBA | | M |
 
-**Sprite classes.** Each pair is a class A (even: 14, 36, 3E, 40) and a class B (odd: 15, 37, 3F, 41)
-command. 36/3E/40 share one handler (`FUN_00052e94`) and 37/3F/41 another (`FUN_000530d4`); within a class
-they only differ in where the resource comes from. Both classes draw the same kind of sprite on the same layers
-(layer arg −2→2, −1→3, 0→10, 1→11, 2→12, 3→14, others 10; `FUN_00060d70`). Layers −2 and −1 draw under the stage
-(priority 4) and the characters (5), layers 0–3 over them. With a0 ≥ 1 the handler also shows a background:
-resource 8 (`CMN/bg`), animation a0 − 1, frame 0. a4 is the duration (`FUN_0005ca78`). The difference: **class A shows
-the sprite frozen on frame a3; class B plays it from frame 0** (the background stays frozen in both), or with a6 = 1
-shows a meter driven by a counter at player+0x7E8 (side 0's mash count: the presses after the first in a wide window,
-`FUN_000561e0`, reset to 0 at each scene's start, `FUN_0004f328`; read). The meter (`FUN_00060bec`) shows still frames
-(frame 0): for resource 134 (KRN's `cho_krn04_white`) anim min(count / 3, 6) alone, nothing under 3; for any other
-(KYM's resource 49, `cho_kym05_sawaru`) anims 0 to min(count / 6, 4) − 1 (read from the code, 2026-12-09). Only KRN
-scene 102 and KYM scene 113 set a6 (test 82). The engine draws the meter so (`scene::Sprite::meter`), and it matches the
-game: with a mash count of 18 in KYM 113 (2.3 levels of 255 off) and of 12 in KRN 102 (3.0; test 100). Class B shows
-frame 1 on its start frame and ends a frame after its duration ([sprite-format.md](sprite-format.md#the-command)). In
-KYM scene 71 (the "變態" combo cut-in), 0x36 holds the sprite for 45 frames and 0x37 then plays it. In-game, changing that
-0x36 into 0x37 made the sprite appear and move, where 0x36 showed a blank first frame. (Static analysis: high
-confidence; in-game: consistent, but not a clean A/B.)
+**Sprite classes.** Each pair is a class A (even: 14, 36, 3E, 40) and a class B (odd: 15, 37, 3F, 41) command. 36/3E/40
+share one handler (`FUN_00052e94`) and 37/3F/41 another (`FUN_000530d4`); within a class they only differ in where the
+resource comes from. Both classes draw the same kind of sprite on the same layers (layer arg −2→2, −1→3, 0→10, 1→11,
+2→12, 3→14, others 10; `FUN_00060d70`). Layers −2 and −1 draw under the stage (priority 4) and the characters (5),
+layers 0–3 over them. With a0 ≥ 1 the handler also shows a background: resource 8 (`CMN/bg`), animation a0 − 1, frame 0.
+a4 is the duration (`FUN_0005ca78`). The difference: **class A shows the sprite frozen on frame a3; class B plays it
+from frame 0** (the background stays frozen in both), or with a6 = 1 shows a meter driven by a counter at player+0x7E8
+(side 0's mash count: the presses after the first in a wide window, `FUN_000561e0`, reset to 0 at each scene's start,
+`FUN_0004f328`; read). The meter (`FUN_00060bec`) shows still frames (frame 0): for resource 134 (KRN's
+`cho_krn04_white`) anim min(count / 3, 6) alone, nothing under 3; for any other (KYM's resource 49, `cho_kym05_sawaru`)
+anims 0 to min(count / 6, 4) − 1 (read from the code, 2026-12-09). Only KRN scene 102 and KYM scene 113 set a6 (test
+82). The engine draws the meter so (`scene::Sprite::meter`), and it matches the game: with a mash count of 18 in KYM 113
+(2.3 levels of 255 off) and of 12 in KRN 102 (3.0; test 100). Class B shows frame 1 on its start frame and ends a frame
+after its duration ([sprite-format.md](sprite-format.md#the-command)). In KYM scene 71 (the "變態" combo cut-in), 0x36
+holds the sprite for 45 frames and 0x37 then plays it. In-game, changing that 0x36 into 0x37 made the sprite appear and
+move, where 0x36 showed a blank first frame. The engine does the same, and the whole scene matches the game: 1.2 levels
+of 255 in the median frame, 1.8 at most (test 100).
 
 **Sprite resources.** a1 is a row of ID08246 (151 rows: the `.ama` and `.amt` of `rom/sprite/scene/<CHR>/`); 3E
 takes it from ID08077 (row × battle character; row 0 = `CMN/player_<chr>`), 40 from ID08080 (row × stage; row 0
