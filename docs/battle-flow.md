@@ -477,25 +477,26 @@ card's slot is refilled in place; the other cards stay where they are.
 only for the defender, in mode 4, which the attacker's card start sets (`FUN_0003c654`). It decides once, 45 frames into
 the attacker's card or first combo line, and acts 2 frames later. Live in test 88, by the scene counter the battle
 reads, the roll came at frame 43, choice 3 was stored at frame 45 and state 0xF followed at frame 46. The 2-frame gap
-fits the code; why the roll comes at frame 43, not 45, is not yet known. The special: a CPU playing against KYM (player
-+0x5AC) starts it with odds +6 when its gauge is full (`FUN_0003d564`). Otherwise, with odds +0x10 (+0x12 against a
-combo), it picks a card that passes `FUN_0004b3b0` (line +0x1F set, the cost +0x1A ≤ gauge). The cost is only a
-threshold. A played cut-in always takes 100 gauge (`FUN_0003cc30` calls `FUN_0003d490` with −100; tests 66 and 88, where
-KYM's gauge went 750 → 650). Live in test 88, TUB's deck was all card 7 (+0x1A = 750) and its AI record's odds +0x10
-were 50. At gauge 800 every hand card passed, and each roll under 50 cut in; at gauge 730 every card failed, and no
-cut-in came. That is choice 3, a cut-in: in states 3 and 4 (`FUN_00038634`, `FUN_00038b1c`), when the attacker's last
-line has +0x20 = 0 or there is none, the defender's choice 3 shows 割込 (prompt anim 49) with sound effect 0x1A
-(`FUN_00071fdc`), ends the attacker's combo and goes to state 0xF; otherwise the choice drops to 1. One 0x1A played in
-test 53's match. The interrupted card gets no gauge and no reply, and its push stops at 60 % (the bar's 30-frame move is
-cut at frame 18). During a combo (+0x330 set) the defender's special (choice 4) waits for the combo's end, while a
-cut-in (choice 3) cuts it at once (`FUN_00038b1c`). A special that cuts a card stops the bar at ±999. State 0xF swaps
-the sides, the interrupter's special or cut-in card plays, and the interrupted side attacks next. In the tutorial traces
-(test 55) TUB's special cut KYM's card 7 (line 61: 170 × 100 % × 1.2 = 204), and the bar moved +122, 60 % of it (−980 →
-−858, and −940 → −818 in a second run). The engine follows this for a CPU defender (`battle::interrupt`, `Battle::cut`,
-`Battle::cut_in`; test 56): a cut-in card cuts the scene after 52 frames (`battle::CUT`) and a special after 50
-(`battle::SPECIAL_CUT`). A cut-in shows 割込 (anim 49 and tone 0x1A) from the scene's frame 46, as the game did live
-(test 85; [battle-screen.md](battle-screen.md#other-widgets-read)). A special decided during a combo plays after the
-combo and its reply; a cut-in cuts the combo's first line.
+fits the code. Test 99's table below counts the frames as shown, one more than this counter. There the countdown of 45
+reaches 0 on frame 44. So it goes down for the first time on the update that sets it (inferred; the setting itself was
+not logged). The special: a CPU playing against KYM (player +0x5AC) starts it with odds +6 when its gauge is full
+(`FUN_0003d564`). Otherwise, with odds +0x10 (+0x12 against a combo), it picks a card that passes `FUN_0004b3b0` (line
++0x1F set, the cost +0x1A ≤ gauge). The cost is only a threshold. A played cut-in always takes 100 gauge (`FUN_0003cc30`
+calls `FUN_0003d490` with −100; tests 66 and 88, where KYM's gauge went 750 → 650). Live in test 88, TUB's deck was all
+card 7 (+0x1A = 750) and its AI record's odds +0x10 were 50. At gauge 800 every hand card passed, and each roll under 50
+cut in; at gauge 730 every card failed, and no cut-in came. That is choice 3, a cut-in: in states 3 and 4
+(`FUN_00038634`, `FUN_00038b1c`), when the attacker's last line has +0x20 = 0 or there is none, the defender's choice 3
+shows 割込 (prompt anim 49) with sound effect 0x1A (`FUN_00071fdc`), ends the attacker's combo and goes to state 0xF;
+otherwise the choice drops to 1. One 0x1A played in test 53's match. The interrupted card gets no gauge and no reply,
+and its push stops at 60 % (the bar's 30-frame move is cut at frame 18). During a combo (+0x330 set) the defender's
+special (choice 4) waits for the combo's end, while a cut-in (choice 3) cuts it at once (`FUN_00038b1c`). A special that
+cuts a card stops the bar at ±999. State 0xF swaps the sides, the interrupter's special or cut-in card plays, and the
+interrupted side attacks next. In the tutorial traces (test 55) TUB's special cut KYM's card 7 (line 61: 170 × 100 % ×
+1.2 = 204), and the bar moved +122, 60 % of it (−980 → −858, and −940 → −818 in a second run). The engine follows this
+for a CPU defender (`battle::interrupt`, `Battle::cut`, `Battle::cut_in`; test 56): a cut-in card cuts the scene after
+52 frames (`battle::CUT`) and a special after 50 (`battle::SPECIAL_CUT`). A cut-in shows 割込 (anim 49 and tone 0x1A) from
+the scene's frame 46, as the game did live (test 85; [battle-screen.md](battle-screen.md#other-widgets-read)). A special
+decided during a combo plays after the combo and its reply; a cut-in cuts the combo's first line.
 
 **A CPU's cut-in card, live** (test 99, run b2, every update logged). TUB cut KYM's card with a cut-in card three
 times, always on the same frames of the cut card:
@@ -964,10 +965,11 @@ lands, 0xD the race (set by `FUN_00036064`), 0xE its result (test 65). 0x10–0x
 ### Between rounds
 
 The battle sequence (`FUN_0004244c`) runs phases: 0 set-up (`FUN_00045114`), 1 intro (`FUN_00042ce0`), 2 movie
-(`FUN_00045b28`), 3 round set-up (`FUN_00043398`), 4 play (`FUN_00048550`), 5 round end (`FUN_00044614`), 6 match
-end (`FUN_000413ac`) and 7 the result pages (`FUN_000461b0`). Phase 3's step 0xF clears the replay record
-([Replays](#replays)), starts the battle BGM (category 9, by the opponent's character) with a 30-frame fade out of
-stream 0 (fade in 0), and goes to phase 4.
+(`FUN_00045b28`), 3 round set-up (`FUN_00043398`), 4 play (`FUN_00048550`), 5 round end (`FUN_00044614`), 6 match end
+(`FUN_000413ac`) and 7 the result pages (`FUN_000461b0`). Phase 3's step 0xF clears the replay record
+([Replays](#replays)), starts the battle BGM (`FUN_00032ce8` with kind 9, by the opponent's character;
+[audio-format.md](audio-format.md#how-the-game-plays-sound)) with a 30-frame fade out of stream 0 (fade in 0), and goes
+to phase 4.
 
 Phase 5, after every round (read from the code, 2026-12-10; its states through the jump table at 0x150A88; the timer
 counts down once per update):
@@ -1023,8 +1025,9 @@ after the line is finished; by the code the game waits about 4 updates more
 Phase 6 (read from the code, 2026-12-10; its states are the vtable at 0x192100 from entry 7):
 
 1. Slot 14 is loaded with event 6, the winner's line (lines 9–11).
-2. It plays, with BGM category 7 for a win by the player and 8 for a loss (`FUN_00032b80`), and the timer is set to
-   90. The tutorial shows its lesson 9 (states 2 and 3).
+2. It plays, with BGM entry 0x1A for a win by the player and 0x1B for a loss (`FUN_00032b80`, asked for as 7 and 8;
+   [audio-format.md](audio-format.md#how-the-game-plays-sound)), and the timer is set to 90. The tutorial shows its
+   lesson 9 (states 2 and 3).
 3. State 4 waits for the line's end and the timer.
 4. State 5 hides the battle screen, stops the replay record and fades out over 0.2 s.
 5. State 6 plays the after-movie (`FUN_00041e80`, states 7–9, see [menus.md](menus.md#story-movies)), then state 10 (a

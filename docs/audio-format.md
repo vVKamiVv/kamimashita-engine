@@ -9,6 +9,9 @@ The game's sound is in `rom/sound/`:
 | `atomosphere/` | 15 `.adx` | stage ambience, `SE_<STAGE>.adx`, one per stage (the folder name is spelled so) |
 | `sebank/` | 13 `.phd` + 13 `.pbd` | sound-effect banks `es_s_<bank>`: `sys`, `btl`, and one per battle character |
 
+`rom.cpk` has 265 more `.adx` files without a name, 25 to 28 in each character's group except SNB's. That makes 5,070 in
+all.
+
 Decoded from the files and the EBOOT. Addresses are module addresses (base 0x08804000 at run time; EBOOT file
 offset = address + 0xC0). The engine's decoders are in `engine/src/audio.rs`.
 

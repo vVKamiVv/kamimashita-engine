@@ -7,9 +7,9 @@ button prompts (`engine/src/hud.rs`),
 and the subtitle and the front card's text with the game's font ([font-format.md](font-format.md), checked in tests
 31, 32 and 92).
 
-Found from the EBOOT (module addresses, base 0x08804000 at run time). Marks: **checked** = compared with a frame
-of the running game ([testing.md](testing.md), tests 30–35, 2026-12-04); **read** = read in the decompiled code, not yet
-checked in the game.
+Found from the EBOOT (module addresses, base 0x08804000 at run time). Marks: **checked** = compared with a frame of the
+running game ([testing.md](testing.md); first in tests 30–35, 2026-12-04, later tests are named at the fact); **read** =
+read in the decompiled code, not yet checked in the game.
 
 ## Files
 
@@ -231,12 +231,14 @@ The cards are a tall strip at the left of the screen. The 3D view and the subtit
 - The front card's type icon: anim 10 + 6 × type, so 10 石 (type 0), 16 鋏 (1), 22 紙 (2) (**checked**: 石 on the
   tutorial's front card). The spread view uses anims 11–12, 17–18, 23–24 (read).
 - Marks beside the front card (read from the code; the engine draws them since test 102). A card that can start a combo
-  shows anim 31 (連撃), one that can cut in anim 34 (割り込み), and one that can do both anim 40. The mark comes in with
-  the front card's icon over frames 0–10, loops 10–18 and leaves over 21–24. While the front card has a mark, the □ sign
+  shows anim 31 (連撃), one that can cut in anim 34 (割り込み), and one that can do both anim 40. The mark comes in with the
+  front card's icon over frames 0–10, loops 10–18 and leaves over 21–24. While the front card has a mark, the □ sign
   (anim 5, frame 0) sits on anim 1's node 6 (`FUN_00075c38`). The battle sends the two flags for each card
   (`FUN_0003c654` and `FUN_0003f5e8` → `FUN_00074810`). A card counts as a starter when `FUN_0004b2ac` says so and its
-  next line exists (`FUN_00040494`), and as a cut-in when `FUN_0004b3b0` says so. The spread view has marks of its own
-  among anims 31–39 (read); the engine has no spread view.
+  next line exists (`FUN_00040494`), and as a cut-in when `FUN_0004b3b0` says so. The spread view picks the mark's anim
+  by the card's place (`FUN_00079ff4`, read): 31–33 for a starter, 34–36 for a cut-in, 40–42 for both. Anims 37–39 and
+  31–33 are set up as second marks for a cut-in and for both, but never show: the switch at widget +0x64 is only ever
+  set to 0 (read). The engine has no spread view.
 - A time limit of 150 updates for side 0's choice (read from the code). The hand's count, +0x54, starts at 150. While
   its run flag, +0x50, is set, `FUN_000745ec` lowers the count by 1 each update. When side 0's turn starts
   (`FUN_0003c538`), `FUN_0007484c` sets +0x50 and starts tone 3. A pick (event 4) and the hand's reset (`FUN_000743bc`)

@@ -237,10 +237,10 @@ no depth write with 0x2000000, blending with 0x1, alpha test with 0x2, texture w
 
 ## Tasks
 
-The opcodes (`FUN_00051578`, `FUN_00052614`, `FUN_0005270c`) create a scene task: 0xF0 bytes (`FUN_0005e5e4`), or
-0x120 for `PARTICLE_ATTACH` (`FUN_0005e8b4`). It holds an exec entry "CParticleExec" at priority 5
-(`FUN_00027954` → `FUN_000dc424`) and a draw entry "ParticleDraw" at draw priority 6 (`FUN_000279b8` →
-`FUN_000d9908`): after the characters (5), before the shadows (9) and the sprite layers 0–3
+The opcodes (`FUN_00051578`, `FUN_00052614`, `FUN_0005270c`) create a scene task: 0xF0 bytes (`FUN_0005e5e4`), or 0x120
+for `PARTICLE_ATTACH` (`FUN_0005e8b4`). It holds an exec entry "CParticleExec" at priority 5 (`FUN_00027954` →
+`FUN_000dc424`) and a draw entry "ParticleDraw" at draw priority 6 (`FUN_000279b8` → `FUN_000d9908`): after the
+characters (5), before the hair shadows (8 and 9) and the sprite layers 0–3
 ([sprite-format.md](sprite-format.md#draw-priorities)).
 
 - **Start:** `FUN_0005e800` / `FUN_0005ec44` create the effect (`FUN_00027a34` → `FUN_000dc224`) and set its

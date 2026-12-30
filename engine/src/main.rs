@@ -34,9 +34,14 @@
 //! up, down, left, right, l, r). Prints each sound with its update. --start N skips the pictures before update N.
 //! --battle with --window and --out does the same with the window's match, played with --keys.
 //!
-//! Tests: --sound-tap FILE writes what the window handed the sound device (before the volume) to a WAV and
-//! prints how the device kept up. With the environment variable KAMIMASHITA_STATUS set to a file, the program
-//! appends "first frame" to it when the window first draws, and an error that stops it.
+//!   kamimashita_engine [--iso FILE] [--eboot FILE] --movie A,B,C --out DIR [--frames N]
+//!
+//! --movie writes a movie of the story to DIR (row A, B, C of the game's movie table; docs/engine.md).
+//!
+//! Tests: --background is --window without focus, left of every monitor and silent. --sound-tap FILE writes what the
+//! window handed the sound device (before the volume) to a WAV and prints how the device kept up. With the environment
+//! variable KAMIMASHITA_STATUS set to a file, the program appends "first frame" to it when the window first draws, and
+//! an error that stops it.
 mod audio;
 mod battle;
 mod disc;

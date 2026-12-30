@@ -678,7 +678,7 @@ pub fn ends_round(chr: usize, line: usize) -> bool {
 /// Updates from the one a scene is finished on (`scene::finished`), every update logged (tests 96–99): to state 6 or
 /// 0xF, which raises the attacker's gauge; to the next turn's state 0, which takes the subtitle down; and to state 1,
 /// which opens side 0's hand. From the choice (state 2) to its scene's frame 0 it is `CHOICE` (84 times), from a
-/// special's (state 8) `SPECIAL` (32 times).
+/// special's (state 8) `SPECIAL` (38 times).
 pub const SETTLE: u32 = 2;
 pub const TURN: u32 = 3;
 pub const HAND: u32 = 4;
@@ -702,7 +702,8 @@ pub fn gap(chr: [usize; 2], last: (usize, usize), next: (usize, usize), combo: u
         // the same turn's next line: a press, line 3 or 4, a counter, a combo's next line
         0..=4 | 33..=35 => 3,
         _ if combo > 1 => 3,
-        // side 1's card after its own reply skips state 1 (3 of 3 times; why is not yet known)
+        // side 1's card after its own reply skips state 1 (3 of 3 times): it is picked while the reply plays
+        // (`FUN_0003c850`)
         _ if next.0 == 1 && last.0 == 1 && reply(last) => 8,
         _ => 11,
     }

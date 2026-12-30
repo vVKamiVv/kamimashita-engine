@@ -9,13 +9,13 @@ of that type; "known" means the meaning is understood too.
 |---|---|---|---|
 | `.adx` | `80 00` | CRI ADX audio (voices, music, stage ambience). Its length in seconds is samples (+0x0C) / rate (+0x08), both big-endian u32 | decoded, see [audio-format.md](audio-format.md#adx-streams); standard: vgmstream, ffmpeg |
 | `.pmf` | `PSMF` | PSP movie: a PSMF header (the stream's offset and size, big-endian u32 at +8 and +0xC; the start and end time, big-endian u32 at +0x56 and +0x5C, in 1/90000 s), then an MPEG-2 program stream whose video stream 0xE0 is H.264 Main, 480 × 272, 30000/1001 frames a second. `exrom.cpk`'s movie 21 has no audio stream (ffprobe); the story's movies take their sound from the `.adx` beside them ([menus.md](menus.md#story-movies)). The movie's length is (end − start) / 90000 seconds, or / 3000 in frames at 30 a second (`movie::length`). All 227 `.pmf` files start at 90000 and last a whole number of 3003-tick frames (counted in the files). Whether the scene movies in `rom.cpk` carry sound is not yet known | decoded by the engine (`engine/src/movie.rs`, OpenH264; test 79); standard: ffmpeg |
-| `.phd` | `PPHD` | sound-effect bank: tones and sample table | partly: tone → sample, see [audio-format.md](audio-format.md#sound-effect-banks-phd--pbd) |
+| `.phd` | `PPHD` | sound-effect bank: tones and sample table | decoded, see [audio-format.md](audio-format.md#sound-effect-banks-phd--pbd) |
 | `.pbd` | (none) | the bank's PS-ADPCM samples | decoded, see [audio-format.md](audio-format.md#sound-effect-banks-phd--pbd) |
-| `.amo` | `#AMO` | 3D model (contains bone names such as `BLK_HEAD`) | partly: see coreynguyen/mxs_bakemonogatari_psp |
-| `.amt` | `#AMT` | texture(s); `rom/chara/*_SDM_<STAGE>.amt` are the characters' shade maps ([lighting.md](lighting.md)) | partly: read by BakeTranslation |
+| `.amo` | `#AMO` | 3D model (contains bone names such as `BLK_HEAD`) | decoded, see [model-format.md](model-format.md); another reader: coreynguyen/mxs_bakemonogatari_psp |
+| `.amt` | `#AMT` | texture(s); `rom/chara/*_SDM_<STAGE>.amt` are the characters' shade maps ([lighting.md](lighting.md)) | decoded, see [model-format.md](model-format.md#amt-textures); BakeTranslation reads it too |
 | `.ama` | `#AMA` | sprite animation (scene sprites, `rom/sprite/scene/`; menu sprites) | decoded for the 151 scene sprites, see [sprite-format.md](sprite-format.md); the battle screen's menu sprites use the same format ([battle-screen.md](battle-screen.md)); the menu pages captured in tests 84 and 89 match `ama_dump.py` (test 90); other menu pages are not yet checked |
 | `.amm` | `#AMM` | motion (skeletal animation) | decoded, see [motion-format.md](motion-format.md) |
-| `.bsk` | `#BSK` | motion table: motion number → the character's motion file | partly, see [motion-format.md](motion-format.md#which-motion-a-scene-plays) |
+| `.bsk` | `#BSK` | motion table: motion number → the character's motion file | decoded, see [motion-format.md](motion-format.md#which-motion-a-scene-plays) |
 | `.amc` | `#AMC` | camera animation | decoded, see [camera-format.md](camera-format.md) |
 | `.ame` | `#AME` | particle effect (`rom/particle/`, 12 files): a tree of emitters, drawables and modifiers; scenes name them through ID08178 | decoded and known for all 12 files (read from the code, 2026-12-10), see [particles.md](particles.md); the engine plays them (`engine/src/particle.rs`) |
 | `.amb` | `#AMB` | container ("bundle") | **decoded**, see below |

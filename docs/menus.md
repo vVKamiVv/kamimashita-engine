@@ -147,16 +147,15 @@ update with `FUN_000934b0` (read):
 | 3 | frames `from` to `to`, looped |
 | 4 | played once from `from` to `to` and held there; with −1, to the animation's end |
 
-Mode 2 with `from` −1 on an animation already playing keeps it on the frame it is on. Mode 3 with −1 plays the
-animation from frame 0, one frame an update, looping as its file says (`FUN_0002b568`). A sixth argument, when not
-0, hides a mode 4 or 5 animation once it reaches `to` (`FUN_000934b0`); the 20-byte tables pass their fifth word
-there (`FUN_00093958`), and that word is 0 in every such table (0x178934, 0x178970, 0x178BB4, 0x178C54, 0x178C90,
-0x178ED4, 0x178FA4, 0x179008, 0x179F98); only some direct calls, such as character select's, pass 1 (read from the
-code, 2026-12-10). A page's state waits until
-all its played-once animations are done (`FUN_00093a8c`). One played to its end is done once past its length, the
-root segment's longest non-looping sub-track (`FUN_00093b08`): the title's flash (12 frames) shows t = 1 to 12
-(read). `FUN_0002b808` places an
-animation at a point; `FUN_0002b88c` gives a node's position in another animation (both read).
+Mode 2 with `from` −1 on an animation already playing keeps it on the frame it is on. Mode 3 with −1 plays the animation
+from frame 0, one frame an update, looping as its file says (`FUN_0002b568`). A sixth argument, when not 0, hides a mode
+4 or 5 animation once it reaches `to` (`FUN_000934b0`); the 20-byte tables pass their fifth word there (`FUN_00093958`),
+and that word is 0 in every such table (0x178934, 0x178970, 0x178BB4, 0x178C54, 0x178C90, 0x178ED4, 0x178FA4, 0x179008,
+0x179F98); only some direct calls, such as character select's, pass 1 (read from the code, 2026-12-10). A page's state
+waits until all its played-once animations are done (`FUN_00093a8c`). One played to its end is done once past its
+length, the root segment's longest sub-track (`FUN_00093b08` → `FUN_000f2fdc`; a looping sub-track never ends): the
+title's flash (12 frames) shows t = 1 to 12 (read). `FUN_0002b808` places an animation at a point; `FUN_0002b88c` gives
+a node's position in another animation (both read).
 
 **Input and steps.** The main menu (`FUN_00099598`) and the dialogs (`FUN_0008cff4`) step their animations and then
 take input. The title (`FUN_000a74a4`) and the story list (`FUN_000a5ec8`) take input and then step. The story list's

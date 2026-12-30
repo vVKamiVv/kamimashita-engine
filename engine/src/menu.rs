@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
 //! The game's menu pages. The menu manager (`FUN_00094bb8`) opens numbered pages (`FUN_00097c50`); a page plays
-//! animations of its sprite files with `FUN_00093750` and steps them once a frame with `FUN_000934b0`. So far the
-//! title page (page 1, `FUN_000a720c`, sprite file ID14157), opened by the title sequence (sequence 3,
-//! `FUN_0001ebec`), the main menu page (page 2, `FUN_00098fd8`), the story list (page 13, `FUN_000a5af8`), the
-//! yes/no dialog (page 22 of the dialog manager, `FUN_0008b31c`) and the button bar's layout (`FUN_000969cc`).
+//! animations of its sprite files with `FUN_00093750` and steps them once a frame with `FUN_000934b0`. So far the logo
+//! page (page 0, `FUN_00092350`, sprite file ID14125), the title page (page 1, `FUN_000a720c`, sprite file ID14157),
+//! opened by the title sequence (sequence 3, `FUN_0001ebec`), the main menu page (page 2, `FUN_00098fd8`), the story
+//! list (page 13, `FUN_000a5af8`), the yes/no dialog (page 22 of the dialog manager, `FUN_0008b31c`) and the button
+//! bar's layout (`FUN_000969cc`).
 
 /// How a page plays one animation: `FUN_00093750`'s mode with its from / to frames (−1 = the animation's own
 /// timing).
@@ -506,7 +507,7 @@ impl MainMenu {
                 self.apply(4);
                 self.state = MainState::Subs;
             }
-            // the flag it sets is read an update later (`FUN_000996e8`; test 93)
+            // the flag it sets is read an update later (the getter at 0x996E8; test 93)
             MainState::Leaving if self.closed => self.result = self.leaving,
             MainState::Leaving => self.closed = done,
             _ => {}
@@ -953,7 +954,8 @@ pub const DIALOG_SIZE: f32 = 16.0;
 /// for every 3 characters, a fit to test 93's pictures, which are 2 updates behind their stops: exact for the main
 /// menu's quit dialog (44 characters, 15 after the press's update, 3 of 3 runs) and the story list's (26, 9), one
 /// short for its 続きから dialog (14, 6); the lists after a story battle (32 and 36) took 15 and 16 over the result
-/// page, so the engine's show about 4 updates sooner. Until the font renderer's pace is read
+/// page, so the engine's show about 4 updates sooner. The font's rule has been read since (docs/font-format.md, The
+/// font's pace)
 pub fn dialog_shows(texts: &[String]) -> u32 {
     let n: usize = texts
         .iter()

@@ -24,10 +24,10 @@ To check what a scene command really does: change it, rebuild the game, and watc
 
 1. **Patch.** Write modified scene files into `BakeData/replace_CPK/` under their ID names. The 12 scene files are
    IDs 8193–8201, 8214, 8227 and 8228 (`SCENE_BLK`, `CMN`, `HTG`, `KAN`, `KRN`, `KYM`, `MEM`, `MYO`, `NAD`, `SNB`,
-   `TUB`, `TUK`):
+   `TUB`, `TUK`). From the BakeTranslation folder, with `REPO` as the path of this repository:
 
    ```
-   python tools/scripts/scene_patch.py BakeData/extract_CPK/rom/ID08196.amb BakeData/replace_CPK/ID08196.amb --op 0x27 --arg 0 --value 10
+   python REPO/tools/scripts/scene_patch.py BakeData/extract_CPK/rom/ID08196.amb BakeData/replace_CPK/ID08196.amb --op 0x27 --arg 0 --value 10
    ```
 
    `scene_patch.py` changes one argument of every matching command (optionally only `--scene N`, `--cmd K`) and
@@ -48,7 +48,9 @@ To check what a scene command really does: change it, rebuild the game, and watc
 ## Headless testing (no window, no sound, no real input)
 
 The test PPSSPP can run without showing anything on the desktop and be driven only through its
-WebSocket debugger (`ws://127.0.0.1:<port>/debugger`, port 51171 here; check with `netstat` if it changes).
+WebSocket debugger (`ws://127.0.0.1:<port>/debugger`, port 51171 here; check with `netstat` if it changes). Since test
+87 it is usually shown in a window without the focus (`STARTUPINFO.wShowWindow = 4`), which shows more. The rest of this
+section holds for both.
 
 - **Settings** in the test copy's `ppsspp.ini`: `[Sound] Enable = False`; `[Graphics] GraphicsBackend = 2
   (DIRECT3D11)` and `SoftwareRenderer = True`. Vulkan fails to start in a minimized window, and with the
@@ -83,6 +85,11 @@ WebSocket debugger (`ws://127.0.0.1:<port>/debugger`, port 51171 here; check wit
   - Do everything that needs breakpoints over one connection. Another client connecting or leaving can let a
     stopped CPU run on, and a second tracer's cleanup removes breakpoints at the same addresses. So the
     tracer takes screenshots and presses buttons itself.
+  - When any client disconnects, the lines of log-only breakpoints stop for every client (test 87).
+  - `cpu.resume` gets no reply with the request's ticket. Send it and don't wait (test 89).
+  - A breakpoint on a function's first instruction sometimes never fires (tests 88 and 101). Put it a few instructions
+    later, or on a call of the function: search the EBOOT for the word `0x0C000000 | (address >> 2)`, which is the `jal`
+    to it.
   - With many breakpoints, a stop that comes right after another one is sometimes not reported (for example
     the sprite handlers right after `SCENE_PRESET`). Hook only the opcodes under test.
   - `TaskStop`/killing a tracer skips its cleanup. The next tracer clears all breakpoints when it starts.
@@ -139,10 +146,10 @@ WebSocket debugger (`ws://127.0.0.1:<port>/debugger`, port 51171 here; check wit
 - **Injecting into a burst of scene starts:** some moments start several scenes in a row and use up the whole
   `--inject` queue at once, so only the last one plays. Fill the queue with the same scene (e.g. 8 × the
   scene under test).
-- **Addresses at runtime:** the EBOOT module (`AMVIEWER4PSP`) loads at `0x08804000`, so runtime address =
-  `0x08804000` + static address (for example, handler table `0x176F60` → `0x0897AF60`). The scene camera
-  pointer is at static `0x175270`. Its FOV (float, degrees) is at `camera + 0x90`. Writing it with
-  `memory.write` gives an A/B on the same frame.
+- **Addresses at runtime:** the EBOOT module (`AMVIEWER4PSP`) loads at `0x08804000`, so runtime address = `0x08804000` +
+  static address (for example, handler table `0x176F60` → `0x0897AF60`). The word at static `0x175270` points to the
+  camera manager, and the scene camera is at +0x10 in it ([camera-format.md](camera-format.md)). Its FOV (float,
+  degrees) is at camera +0x80, which is manager +0x90. Writing it with `memory.write` gives an A/B on the same frame.
 - **Reaching a talk scene from a fresh memory stick:** press circle on the notices, `start` twice at the title,
   then New Game (はじめから) → new save data → "Back" → decline the install (いいえ) → `start` to skip the
   opening movie. The tutorial (会話劇指南) plays real scenes in the classroom with Hanekawa; about 50 circle

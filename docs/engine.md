@@ -545,6 +545,7 @@ update ([battle-screen.md](battle-screen.md)).
     - the hand's close held on its end frame, 255 (off screen; the engine stops drawing the hand on scene frame 40);
     - the hand standing open, idle and with its time limit stopped, while side 1's card or line 4 plays (mode 4, tests
       95, 97 and 102; the engine draws side 0's hand only while side 0 chooses and during the decide and the close);
+    - the hand's spread view (L), with its marks;
     - ✕ on the hand (the front card is put back, a new one is drawn, and side 0's turn ends);
     - the white before round 1's title (the engine shows the stage's clear colour);
     - the decide's short form, by which the hand closes at a round's end;

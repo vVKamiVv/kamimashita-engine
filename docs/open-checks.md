@@ -154,6 +154,10 @@ round's end with the replay offer ([battle-flow.md](battle-flow.md#the-round)). 
   (貮連撃 … 拾伍連撃, [battle-flow.md](battle-flow.md#after-a-match-the-result-numbers)), and the rank's combo bonus
   covers 2 to 15 lines (10–15 → 500, [menus.md](menus.md#after-a-story-battle)). Test 88 played a 16-line combo,
   but its round's result page was not captured. Check: read the page after such a round.
+- **The CPU's interrupt countdown.** It is set to 45 and reaches 0 on frame 44 of the attacker's card (test 99). So it
+  should go down for the first time on the update that sets it (inferred;
+  [battle-flow.md](battle-flow.md#drawing-and-the-cpus-choice)). The same is assumed for the wait at a turn's start.
+  Check: log player +0x5B0 on every update from the card's start and from a turn's state 0.
 
 ## Battle screen
 

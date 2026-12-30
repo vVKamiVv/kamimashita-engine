@@ -720,8 +720,9 @@ const OWN_RUN: &str = "（）！：目・中当内口自囘日～｜＋－×÷�
 
 /// The scene frame a subtitle page first shows on: the game draws it once the font has drawn each of its runs
 /// (FUN_00021628 waits on FUN_00021ee8); a row splits into runs at `OWN_RUN`'s characters (FUN_000229d8).
-/// shortcut: the font's pace is a fit, not read: 0.23 frames a character and 0.55 a run give the frames logged for
-/// lines of 12 to 47 characters in 1 to 9 runs (3 to 15, tests 94 and 99); a round's first card once took 20
+/// shortcut: a fit from before the font's rule was read (docs/font-format.md, The font's pace): 0.23 frames a
+/// character and 0.55 a run give the frames logged for lines of 12 to 47 characters in 1 to 9 runs (3 to 15, tests 94
+/// and 99); a round's first card once took 20
 pub fn subtitle_shows(page: &str) -> f32 {
     let (mut chars, mut runs) = (0, 0);
     for row in page.split('\n') {

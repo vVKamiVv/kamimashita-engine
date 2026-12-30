@@ -49,7 +49,7 @@ With that mapping, every one of the 14,314 files belongs to exactly one group:
 | `game` | 715 | shared data: 36 models (`.amo` + `.bsk` motion tables), 158 cameras, 82 bundles, effects, stage data |
 | `static` | 122 | always-loaded tables: the name lists, the database |
 | `menu` | 186 | menu sprites (`.ama` layouts + `.amt` textures) |
-| `clip` | 3,836 | lip-sync data (`.bip`), one per battle voice line |
+| `clip` | 3,836 | lip-sync data: 3,816 `.bip` files, one per battle voice line, and 20 files without a name |
 | `bgm` | 56 | music |
 | `cmn` | 72 | shared scene sprites |
 | `blk` `htg` `kan` `krn` `kym` `mem` `myo` `nad` `snb` `tub` `tuk` | 171–1,795 each | one per character: voices, motions, movies, scene sprites |
